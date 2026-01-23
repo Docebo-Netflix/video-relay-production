@@ -230,6 +230,13 @@ function transformCourseExited(event) {
     }
   };
 
+  // Remove null values from context.extensions
+  Object.keys(statement.context.extensions).forEach(key => {
+    if (statement.context.extensions[key] === null) {
+      delete statement.context.extensions[key];
+    }
+  });
+
   return statement;
 }
 
@@ -276,6 +283,13 @@ function transformSectionExited(event) {
     }
   };
 
+  // Remove null values from context.extensions
+  Object.keys(statement.context.extensions).forEach(key => {
+    if (statement.context.extensions[key] === null) {
+      delete statement.context.extensions[key];
+    }
+  });
+
   return statement;
 }
 
@@ -301,7 +315,6 @@ function transformInteractionClicked(event) {
 
   // Add interaction details as result
   statement.result = {
-    response: event.element_name || event.element_text || null,
     extensions: {
       'https://xapi.netflix.com/extensions/interaction-type': event.interaction_type || null,
       'https://xapi.netflix.com/extensions/element-type': event.element_type || null,
@@ -309,6 +322,11 @@ function transformInteractionClicked(event) {
       'https://xapi.netflix.com/extensions/element-name': event.element_name || null
     }
   };
+  
+  // Only add response if we have a value (xAPI requires string, not null)
+  if (event.element_name || event.element_text) {
+    statement.result.response = event.element_name || event.element_text;
+  }
 
   // Add completion tracking for multi-element interactions (flashcards, tabs, etc.)
   if (event.total_cards || event.total_tabs || event.total_items) {
@@ -338,10 +356,17 @@ function transformInteractionClicked(event) {
     }
   };
 
-  // Remove null values
+  // Remove null values from result.extensions
   Object.keys(statement.result.extensions).forEach(key => {
     if (statement.result.extensions[key] === null) {
       delete statement.result.extensions[key];
+    }
+  });
+
+  // Remove null values from context.extensions
+  Object.keys(statement.context.extensions).forEach(key => {
+    if (statement.context.extensions[key] === null) {
+      delete statement.context.extensions[key];
     }
   });
 
@@ -426,6 +451,13 @@ function transformVideoEvent(event) {
     }
   };
 
+  // Remove null values from context.extensions
+  Object.keys(statement.context.extensions).forEach(key => {
+    if (statement.context.extensions[key] === null) {
+      delete statement.context.extensions[key];
+    }
+  });
+
   return statement;
 }
 
@@ -471,6 +503,18 @@ function transformLinkClicked(event) {
       'https://xapi.netflix.com/extensions/block-id': event.block_id || null
     }
   };
+
+  // Remove null values from extensions
+  Object.keys(statement.result.extensions).forEach(key => {
+    if (statement.result.extensions[key] === null) {
+      delete statement.result.extensions[key];
+    }
+  });
+  Object.keys(statement.context.extensions).forEach(key => {
+    if (statement.context.extensions[key] === null) {
+      delete statement.context.extensions[key];
+    }
+  });
 
   return statement;
 }
