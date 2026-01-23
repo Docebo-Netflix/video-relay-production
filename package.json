@@ -1,16 +1,20 @@
 {
-  "name": "video-relay-production",
+  "name": "universal-xapi-relay",
   "version": "2.0.0",
-  "description": "xAPI Video & Section Tracking Relay Server for Watershed LRS - Production",
-  "main": "relay-server.js",
+  "description": "Universal xAPI relay server for Rise courses - transforms simple JSON to valid xAPI statements",
+  "main": "index.js",
   "scripts": {
-    "start": "node relay-server.js"
+    "start": "node index.js",
+    "dev": "node index.js"
   },
   "dependencies": {
     "express": "^4.18.2",
-    "cors": "^2.8.5"
+    "cors": "^2.8.5",
+    "node-fetch": "^2.7.0"
   },
   "engines": {
-    "node": ">=18.0.0"
-  }
+    "node": ">=16.0.0"
+  },
+  "author": "Netflix L&D",
+  "license": "MIT"
 }
