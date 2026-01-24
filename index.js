@@ -297,7 +297,8 @@ function transformSectionExited(event) {
 // TRANSFORM: Interaction Clicked
 // ============================================
 function transformInteractionClicked(event) {
-  const interactionId = event.block_id || event.interaction_id || 'unknown';
+  // Use content_id if available (stable identifier), otherwise fall back to block_id
+  const interactionId = event.content_id || event.block_id || event.interaction_id || 'unknown';
   
   const statement = buildBaseStatement(
     event,
@@ -319,7 +320,10 @@ function transformInteractionClicked(event) {
       'https://xapi.netflix.com/extensions/interaction-type': event.interaction_type || null,
       'https://xapi.netflix.com/extensions/element-type': event.element_type || null,
       'https://xapi.netflix.com/extensions/element-index': event.element_index || null,
-      'https://xapi.netflix.com/extensions/element-name': event.element_name || null
+      'https://xapi.netflix.com/extensions/element-name': event.element_name || null,
+      // Stable identifiers for dashboard aggregation
+      'https://xapi.netflix.com/extensions/content-id': event.content_id || null,
+      'https://xapi.netflix.com/extensions/element-id': event.element_id || null
     }
   };
   
@@ -329,13 +333,19 @@ function transformInteractionClicked(event) {
   }
 
   // Add completion tracking for multi-element interactions (flashcards, tabs, etc.)
-  if (event.total_cards || event.total_tabs || event.total_items) {
-    const total = event.total_cards || event.total_tabs || event.total_items;
-    const clicked = event.cards_clicked_count || event.tabs_clicked_count || event.items_clicked_count || 0;
-    
+  const total = event.total_elements || event.total_cards || event.total_tabs || event.total_items;
+  const clicked = event.elements_clicked_count || event.cards_clicked_count || event.tabs_clicked_count || event.items_clicked_count || 0;
+  const allViewed = event.all_elements_viewed || event.all_cards_viewed || event.all_tabs_viewed || event.all_items_viewed || false;
+  
+  if (total) {
     statement.result.extensions['https://xapi.netflix.com/extensions/total-elements'] = total;
     statement.result.extensions['https://xapi.netflix.com/extensions/elements-clicked-count'] = clicked;
-    statement.result.extensions['https://xapi.netflix.com/extensions/all-elements-viewed'] = event.all_cards_viewed || event.all_tabs_viewed || event.all_items_viewed || false;
+    statement.result.extensions['https://xapi.netflix.com/extensions/all-elements-viewed'] = allViewed;
+    
+    // Mark as complete if all elements viewed
+    if (allViewed) {
+      statement.result.completion = true;
+    }
   }
 
   // Add course as parent
@@ -352,7 +362,8 @@ function transformInteractionClicked(event) {
     },
     extensions: {
       'https://xapi.netflix.com/extensions/session-id': event.session_id || null,
-      'https://xapi.netflix.com/extensions/block-id': event.block_id || null
+      'https://xapi.netflix.com/extensions/block-id': event.block_id || null,
+      'https://xapi.netflix.com/extensions/content-id': event.content_id || null
     }
   };
 
@@ -397,7 +408,8 @@ function transformVideoEvent(event) {
   };
 
   const verb = videoVerbs[event.event] || VERBS.played;
-  const videoId = event.video_id || event.block_id || 'unknown';
+  // Use content_id if available (stable identifier), otherwise fall back to video_id/block_id
+  const videoId = event.content_id || event.video_id || event.block_id || 'unknown';
 
   const statement = buildBaseStatement(
     event,
@@ -447,7 +459,9 @@ function transformVideoEvent(event) {
       }]
     },
     extensions: {
-      'https://w3id.org/xapi/video/extensions/session-id': event.session_id || null
+      'https://w3id.org/xapi/video/extensions/session-id': event.session_id || null,
+      'https://xapi.netflix.com/extensions/content-id': event.content_id || null,
+      'https://xapi.netflix.com/extensions/video-id': event.video_id || null
     }
   };
 
